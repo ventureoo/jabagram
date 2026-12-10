@@ -213,18 +213,18 @@ class XmppRoomHandler(ChatHandler):
         self.__logger.info("Attachment message: %s", message)
         message.send()
 
-        if body:
-            self.__message_storage.add(
-                source=attachment.chat,
-                target=self.__chat,
-                target_message_id=message['id'],
-                source_message_id=attachment.id,
-                body=body,
-                topic_id=attachment.chat.topic_id,
-                extra_id=message['stanza_id']['id'],
-                mfrom=message['stanza_id']['by'],
-                reply_id=message['reply']['id'] if message['reply'] else None
-            )
+        stanza_id = await self.__stanza_manager.wait(message['id'])
+        self.__message_storage.add(
+            source=attachment.chat,
+            target=self.__chat,
+            target_message_id=message['id'],
+            source_message_id=attachment.id,
+            body=body if body else "",
+            topic_id=attachment.chat.topic_id,
+            extra_id=stanza_id,
+            mfrom=message['stanza_id']['by'],
+            reply_id=message['reply']['id'] if message['reply'] else None
+        )
 
     async def edit_message(self, edited: Message) -> None:
         result = self.__message_storage.get_by_id(
